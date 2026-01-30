@@ -12,7 +12,6 @@ from schemas import PostResponse, UserCreate, UserResponse, UserUpdate
 router = APIRouter()
 
 
-
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(
@@ -119,7 +118,7 @@ async def delete_user(user_id: int, db: Annotated[AsyncSession, Depends(get_db)]
 
 @router.get("/{user_id}/posts", response_model=list[PostResponse])
 async def get_user_post(user_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute((select(models.User).where(models.User.id == user_id)))
+    result = await db.execute(select(models.User).where(models.User.id == user_id))
     user = result.scalars().first()
 
     if not user:
@@ -131,8 +130,7 @@ async def get_user_post(user_id: int, db: Annotated[AsyncSession, Depends(get_db
         select(models.Post)
         .options(selectinload(models.Post.author))
         .where(models.Post.user_id == user_id)
+        .order_by(models.Post.date_posted.desc())
     )
     posts = result.scalars().all()
     return posts
-
-
